@@ -1,7 +1,7 @@
 # W14 - SQL JOIN
 
 ## Chuẩn bị hai bảng
-Chạy script Bài 01 tuần 14 để tạo lại `product_categories` (3 dòng) và `dml_products` (5 dòng, có `category_id`) trên database `dma_course`, user `dma`. Sau đó chỉ tạo thêm `stock_receipts`.
+Dùng setup Bài 01 tuần 14 để có `product_categories` (3 dòng) và `dml_products` (5 dòng, có `category_id`) trên database `dma_course`, user `dma`. Nếu hai bảng đã đúng thì chỉ kiểm tra dữ liệu, không chạy lại reset. Sau đó chỉ tạo thêm `stock_receipts`.
 
 ## Kết quả chính
 - Sau sửa/xóa: `stock_receipts` còn 4 dòng (101-104); mã 102 có quantity 5; mã 105 đã xóa.
