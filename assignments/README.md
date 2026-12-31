@@ -1,227 +1,72 @@
-# Weekly Assignments
+# Week 15 · Quản lý tài khoản khách hàng
 
-Thư mục này chứa toàn bộ bài tập hàng tuần của khóa DMA 2026
+## Mục 2. Nhận diện vấn đề
 
-## 1. Folder Naming
+**Một dòng đại diện cho gì?** Một tài khoản, kèm thông tin chủ tài khoản và chi nhánh quản lý chủ tài khoản. `Mã tài khoản` giúp tìm đúng một dòng.
 
-Mỗi tuần tạo một thư mục theo format:
+**Thông tin lặp lại:** `C01 – An` lặp ở A101, A102; `C03 – Chi` lặp ở A104, A105; `B01 – Hà Nội` lặp ở A101, A102, A103; `B02 – Đà Nẵng` lặp ở A104, A105.
 
-`wXX-topic`
+**An đổi tên:** phải sửa cả A101 và A102. Nếu chỉ sửa một dòng, mã C01 có hai tên khác nhau và không biết tên nào đúng (bất thường khi cập nhật).
 
-Trong đó:
+**Mở chi nhánh B03 chưa có khách:** không ghi nhận được nếu không tạo dữ liệu giả. Mỗi dòng là một tài khoản và cả sáu cột đều bắt buộc khi có đối tượng tương ứng, nhưng B03 chưa có khách hay tài khoản nào (bất thường khi thêm).
 
-- `XX`: số tuần, luôn dùng 2 chữ số.
-- `topic`: tên chủ đề ngắn gọn, viết thường, dùng dấu `-`.
-- Không dùng dấu tiếng Việt.
-- Không dùng khoảng trắng.
+**Xóa A103:** đó là dòng duy nhất của C02, nên mất luôn hồ sơ Bình (mã khách, tên) và việc C02 do B01 quản lý. Thông tin B01 vẫn còn ở A101, A102 (bất thường khi xóa).
 
-Ví dụ:
+## Mục 3. Thiết kế
 
-```text
-assignments/
-├── w02-git/
-├── w05-python-basic/
-├── w06-numpy/
-├── w07-pandas/
-├── w08-data-cleaning/
-└── w13-sql-basic/
-```
+### `branches`
+Grain: mỗi dòng đại diện cho một chi nhánh. PK: `branch_id`.
 
-Không dùng:
+| branch_id | branch_name |
+|---|---|
+| B01 | Hà Nội |
+| B02 | Đà Nẵng |
 
-```text
-Week 5 Python
-tuan5_python
-W5-Python
-python-week5
-```
+Tên chi nhánh chỉ phụ thuộc vào chi nhánh, nên nằm ở đây. Có thể thêm B03 khi chưa có khách.
 
-## 2. File Naming
+### `customers`
+Grain: mỗi dòng đại diện cho một khách hàng. PK: `customer_id`. FK: `branch_id` → `branches.branch_id`.
 
-Tên file nên:
+| customer_id | customer_name | branch_id |
+|---|---|---|
+| C01 | An | B01 |
+| C02 | Bình | B01 |
+| C03 | Chi | B02 |
 
-- viết thường;
-- không có dấu tiếng Việt;
-- không có khoảng trắng;
-- dùng `snake_case` cho source code/data file.
+Tên và chi nhánh quản lý là thuộc tính của khách hàng, không phải của từng tài khoản. An đổi tên chỉ cần sửa một dòng. Bình đóng A103 thì hồ sơ C02 vẫn còn.
 
-Ví dụ:
+### `accounts`
+Grain: mỗi dòng đại diện cho một tài khoản. PK: `account_id`. FK: `customer_id` → `customers.customer_id`.
 
-```text
-solution.py
-solution.ipynb
-queries.sql
-customer_analysis.ipynb
-architecture.drawio
-architecture.png
-```
+| account_id | account_type | customer_id |
+|---|---|---|
+| A101 | Thanh toán | C01 |
+| A102 | Tiết kiệm | C01 |
+| A103 | Thanh toán | C02 |
+| A104 | Thanh toán | C03 |
+| A105 | Tiết kiệm | C03 |
 
-Không dùng:
+Loại và chủ sở hữu là thuộc tính của tài khoản. `accounts` không lưu `branch_id`, vì chi nhánh được xác định qua khách hàng.
 
-```text
-Bai Tap Tuan 5.py
-Final final.ipynb
-solution_v2_final_final.py
-```
+## Mục 4. ERD
 
-## 3. Branch Naming
+![ERD](images/erd.png)
 
-Mỗi bài tập phải được thực hiện trên một branch riêng:
+Một chi nhánh có thể có 0 hoặc nhiều khách hàng; một khách hàng có thể có 0 hoặc nhiều tài khoản. Mỗi khách thuộc đúng một chi nhánh, mỗi tài khoản thuộc đúng một khách.
 
-```text
-hw/wXX-topic
-```
+## Thứ tự chạy
+1. `03-homework-input.sql` (của khóa học)
+2. `homework.sql`
 
-Ví dụ:
+## Mục 5. Kiểm chứng
 
-```text
-hw/w05-python-basic
-hw/w07-pandas
-hw/w13-sql-basic
-```
+| Câu | Số dòng | Một dòng đại diện cho |
+|---|---|---|
+| Q1 | 3 | Một khách hàng và chi nhánh quản lý |
+| Q2 | 5 | Một tài khoản và tên chủ tài khoản |
+| Q3 | 5 | Một tài khoản với đủ sáu thông tin ban đầu |
+| Q4 | 6 | Một cặp khách hàng – tài khoản, hoặc một khách chưa có tài khoản |
 
-Không làm bài trực tiếp trên `main`.
-
-## 4. Pull Request Naming
-
-Khi nộp bài, tạo Pull Request vào `main`.
-
-PR title:
-
-```text
-[WXX] Topic - Student ID
-```
-
-Ví dụ:
-
-```text
-[W07] Pandas - HV01
-[W13] SQL Basic - HV01
-```
-
-Thời điểm tạo Pull Request đầu tiên được tính là thời điểm nộp bài.
-
-## 5. Weekly Workflow
-
-Trước khi bắt đầu bài mới:
-
-```bash
-git checkout main
-git pull
-git checkout -b hw/wXX-topic
-```
-
-Tạo thư mục bài:
-
-```text
-assignments/wXX-topic/
-```
-
-Trong quá trình làm:
-
-```bash
-git status
-git diff
-git add .
-git commit -m "feat: complete assignment"
-```
-
-Khi nộp:
-
-```bash
-git push -u origin hw/wXX-topic
-```
-
-Sau đó tạo Pull Request:
-
-```text
-hw/wXX-topic → main
-```
-
-## 6. Revision After Review
-
-Nếu instructor yêu cầu chỉnh sửa:
-
-- Không tạo branch mới.
-- Không tạo Pull Request mới.
-- Tiếp tục sửa trên branch hiện tại.
-
-Ví dụ:
-
-```bash
-git add .
-git commit -m "fix: address review feedback"
-git push
-```
-
-Pull Request hiện tại sẽ tự động cập nhật.
-
-## 7. Suggested Weekly Structure
-
-Tùy loại bài, cấu trúc có thể khác nhau.
-
-### Python / Data
-
-```text
-w07-pandas/
-├── solution.ipynb
-├── README.md
-└── data/
-```
-
-### SQL
-
-```text
-w13-sql-basic/
-├── queries.sql
-└── README.md
-```
-
-### Data Modeling
-
-```text
-w17-data-modeling/
-├── model.drawio
-├── model.png
-└── README.md
-```
-
-### ML
-
-```text
-w28-linear-regression/
-├── notebook.ipynb
-├── src/
-└── README.md
-```
-
-## 8. Do Not Commit
-
-Không commit:
-
-```text
-.env
-API keys
-passwords
-credentials
-.venv/
-__pycache__/
-.idea/
-.vscode/
-.ipynb_checkpoints/
-```
-
-Không commit dataset lớn hoặc dữ liệu nhạy cảm nếu instructor không yêu cầu.
-
-## 9. Before Submission
-
-Trước khi tạo Pull Request, kiểm tra:
-
-- [ ] Đúng folder `wXX-topic`
-- [ ] Đúng branch `hw/wXX-topic`
-- [ ] Code/notebook chạy được
-- [ ] Output đã được kiểm tra
-- [ ] Không có API key/password
-- [ ] Không có file môi trường hoặc file rác
-- [ ] Commit message có ý nghĩa
-- [ ] Pull Request đúng format
+- **Q3** khớp cả năm dòng A101–A105, không thiếu, không lặp.
+- **Q4:** Dung có xuất hiện nhờ `LEFT JOIN`; `account_id` và `account_type` là `NULL`. Nếu dùng `INNER JOIN`, Dung sẽ bị loại.
+- Q4 có 6 dòng cho 4 khách vì An và Chi mỗi người có hai tài khoản, nên xuất hiện hai lần.
